@@ -1,0 +1,89 @@
+# JOURNAL.md — журнал изменений
+
+---
+
+## 2026-11-05
+
+### Спецификация
+- Создан `spec.md` по команде от пользователя.
+- Описаны функциональные требования (услуги, мастера, выбор даты/времени, проверка занятости, оформление, подтверждение, мои записи).
+- Описаны нефункциональные требования (вне рамок, данные, доступность).
+- Описаны потоки использования.
+- Описана структура данных (`masters.json`, `services.json`, формат записи).
+- Описаны критерии приёмки.
+- Описаны ограничения и риски.
+
+### Правила для агентов
+- Создан `AGENTS.md` с правилами для агентов.
+- Разделены правила по генерации данных, разбивке на задачи, ведению журнала.
+- Установлены ограничения (не менять спецификацию, не генерировать код реализации).
+
+### Задачи
+- Создан `tasks.md` с разбиением на 15 задач.
+- Задачи охватывают: генерацию данных, валидацию, UI (услуги, мастера, дата/время, оформление, подтверждение, мои записи), логику (занятость, «любой мастер», хранение), адаптивный дизайн, тестирование.
+
+### Данные
+- Сгенерирован `masters.json` с 3 мастерами (Азамат, Данияр, Ержан). У Данияра выходной — Monday.
+- Сгенерирован `services.json` с 4 услугами по списку из ТЗ.
+
+### Валидация
+- Проверена структура `masters.json` и `services.json` — соответствует спецификации.
+- JSON-валидация пройдена.
+
+### Spec Kit интеграция
+- Проект инициализирован в Git Spec Kit: `specify init --here --ignore-agent-tools --non-interactive --force`.
+- Интеграция по умолчанию: copilot (Devin работает через skills `.github/skills/` независимо от интеграции).
+- Git-репозиторий создан в `barbershop-devin/`, initial commit сделан.
+- Skills Spec Kit установлены в `.github/skills/`: speckit-constitution, speckit-specify, speckit-plan, speckit-tasks, speckit-implement, speckit-converge, speckit-clarify, speckit-analyze, speckit-checklist.
+- Devin может использовать эти skills через skill tool.
+
+### Адаптация спецификации под Spec Kit
+- `spec.md` адаптирован под формат Spec Kit (User Scenarios, Functional Requirements, Success Criteria, Assumptions).
+- Пользовательские истории разбиты на 4 приоритизованных сценария (P1: выбор услуги/мастера, выбор даты/времени, оформление записи; P2: мои записи).
+- Функциональные требования формализованы (FR-001–FR-016).
+- Критерии успеха измеримы (SC-001–SC-005).
+
+### Обновление технического стека
+- Добавлен раздел "Technical Stack" в `spec.md`.
+- Стек: React + TypeScript без бэкенда.
+- State Management: React Context API или React Query.
+- Styling: CSS Modules или Tailwind CSS.
+- Build Tool: Vite.
+- Data Storage: localStorage.
+- Routing: React Router.
+- Form Validation: Zod или встроенная валидация.
+- Date/Time Handling: date-fns или Luxon.
+
+### Обновление задач и правил агентов под React + TypeScript
+- `tasks.md` переработан в формат Spec Kit по фазам (Setup, Foundational, US1–US4, Cross-Cutting).
+- Задачи пронумерованы T001–T047 с метками [P] (параллель) и [US1–US4] (пользовательская история).
+- `AGENTS.md` обновлён с правилами для React + TypeScript.
+- Добавлены разделы: Технический стек, Генерация кода (типы TS, компоненты, хуки, Context API, валидация Zod, React Router).
+- Уточнены правила по файловой структуре (src/components, src/hooks, src/types, src/context, src/lib).
+
+## 2026-11-05 (продолжение — реализация кода)
+
+### Реализация проекта (все задачи tasks.md T001–T047)
+- Инициализирован Vite + React + TypeScript проект вручную (package.json, vite.config.ts, tsconfig с strict mode, index.html, src/).
+- Установлены зависимости: react-router-dom, date-fns, zod, tailwindcss, postcss, autoprefixer.
+- Настроен Tailwind CSS (tailwind.config.js, postcss.config.js, директивы в src/index.css + анимация fade-in).
+- Создана структура папок: src/components, src/hooks, src/lib, src/types, src/context, src/pages, src/routes, src/data.
+- JSON-данные перенесены в src/data/ с типизированной обёрткой src/data/index.ts.
+- Типы: src/types/index.ts (Service, Master, Booking, BookingFormValues).
+- Context: src/context/BookingContext.tsx (шаги select/datetime/form/confirmation, состояние выбора, сохранение bookings в localStorage).
+- Хуки: src/hooks/useLocalStorage.ts, src/hooks/useTimeSlots.ts (слоты 15 мин, обед 14:00–15:00, выходной Monday, блокировка после 21:00, пересечения записей, «Любой мастер»), src/hooks/useBookings.ts.
+- Lib: src/lib/validation.ts (Zod схема: телефон +7XXXXXXXXXX), src/lib/uuid.ts (UUID v4 без зависимостей).
+- Компоненты: Layout, ServiceList, MasterList, SelectionStep, DatePicker, TimeSlotGrid, BookingForm, ConfirmationScreen, BookingCard.
+- Страницы: BookingPage (мастер-узел записи), MyBookingsPage (список + отмена с правилом ≥ 2 часов).
+- Маршруты: src/routes/index.tsx (/, /my-bookings) через createBrowserRouter + RouterProvider.
+- UI на русском языке, адаптивный дизайн (Tailwind, мобильный viewport).
+- Проверка типов `npx tsc --noEmit` и production-сборка `npm run build` проходят без ошибок.
+
+## 2026-11-05 (продолжение — перенос в новый проект)
+
+### Git Spec Kit и интеграция Open Code
+- Проект переименован: `barbershop-devin` → `barbershop` (удалено `devin` из названия).
+- Перенесены `spec.md`, `tasks.md`, `JOURNAL.md`, `AGENTS.md` в новый проект.
+- Инициализирован Git Spec Kit: `.specify/` (integrations, memory, scripts, templates, workflows, init-options.json, integration.json).
+- Установлены навыки Open Code в `.github/skills/`: speckit-constitution, speckit-specify, speckit-plan, speckit-tasks, speckit-implement, speckit-converge, speckit-clarify, speckit-analyze, speckit-checklist, speckit-taskstoissues.
+- Инициализирован новый git-репозиторий, сделан начальный коммит.
