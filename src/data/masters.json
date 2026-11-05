@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "name": "Азамат",
+    "dayOff": null
+  },
+  {
+    "id": 2,
+    "name": "Данияр",
+    "dayOff": "Monday"
+  },
+  {
+    "id": 3,
+    "name": "Ержан",
+    "dayOff": null
+  }
+]

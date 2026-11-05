@@ -1,0 +1,177 @@
+import { useCallback } from 'react';
+import { parseISO, format } from 'date-fns';
+import { ru } from 'date-fns/locale';
+import { useBooking } from '@/context/BookingContext';
+import { useTimeSlots } from '@/hooks/useTimeSlots';
+import { Service, Master } from '@/types';
+import { SelectionStep } from '@/components/SelectionStep';
+import { DatePicker } from '@/components/DatePicker';
+import { TimeSlotGrid } from '@/components/TimeSlotGrid';
+import { BookingForm } from '@/components/BookingForm';
+import { ConfirmationScreen } from '@/components/ConfirmationScreen';
+import { masters } from '@/data';
+
+export function BookingPage(): JSX.Element {
+  const {
+    step,
+    selectedService,
+    selectedMaster,
+    selectedDate,
+    selectedTime,
+    setStep,
+    setSelectedService,
+    setSelectedMaster,
+    setSelectedDateTime,
+    setClientInfo,
+    bookings,
+  } = useBooking();
+  const duration = selectedService?.duration ?? 0;
+
+  const { slots } = useTimeSlots({
+    masterId: selectedMaster?.id ?? null,
+    date: selectedDate ?? '',
+    duration,
+    masters,
+    bookings: bookings.map((b) => ({
+      masterId: b.masterId,
+      date: b.date,
+      time: b.time,
+      duration: b.duration,
+    })),
+  });
+
+  const handleServiceSelect = useCallback((service: Service) => {
+    setSelectedService(service);
+    setSelectedMaster(null);
+  }, [setSelectedService, setSelectedMaster]);
+
+  const handleMasterSelect = useCallback((master: Master | null) => {
+    setSelectedMaster(master);
+  }, [setSelectedMaster]);
+
+  const handleDateSelect = useCallback((date: string) => {
+    setSelectedDateTime(date, '');
+  }, [setSelectedDateTime]);
+
+  const handleSlotSelect = useCallback(
+    (time: string, assignedMasterId: number | null) => {
+      setSelectedDateTime(selectedDate ?? '', time);
+      if (assignedMasterId) {
+        const master = masters.find((m) => m.id === assignedMasterId);
+        if (master) setSelectedMaster(master);
+      }
+      setStep('form');
+    },
+    [selectedDate, setSelectedDateTime, setSelectedMaster, setStep, masters],
+  );
+
+  const handleFormSubmit = useCallback(
+    (values: { clientName: string; clientPhone: string; comment: string }) => {
+      setClientInfo(values);
+      setStep('confirmation');
+    },
+    [setClientInfo, setStep],
+  );
+
+  const canSelectNext = !!selectedService && !!selectedMaster;
+  const hasDateTime = !!selectedDate && !!selectedTime;
+
+  const confirmedId = new URLSearchParams(
+    typeof window !== 'undefined' ? window.location.search : '',
+  ).get('confirmed');
+
+  return (
+    <div className="space-y-6">
+      {confirmedId && (
+        <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg text-sm">
+          Запись оформлена! Номер записи: {confirmedId.slice(0, 6)}. Вы перешли в «Мои записи».
+        </div>
+      )}
+
+      {step === 'select' && (
+        <SelectionStep
+          service={selectedService}
+          master={selectedMaster}
+          onServiceSelect={handleServiceSelect}
+          onMasterSelect={handleMasterSelect}
+          onNext={() => setStep('datetime')}
+          canNext={canSelectNext}
+        />
+      )}
+
+      {step === 'datetime' && (
+        <>
+          <DatePicker selectedDate={selectedDate} onDateSelect={handleDateSelect} />
+          <TimeSlotGrid
+            slots={slots}
+            date={selectedDate ?? null}
+            onSlotSelect={handleSlotSelect}
+          />
+          <div className="flex justify-between pt-3">
+            <button
+              type="button"
+              onClick={() => setStep('select')}
+              className="text-sm text-gray-600 hover:text-gray-900 underline"
+            >
+              К выбору услуги и мастера
+            </button>
+            <button
+              type="button"
+              disabled={!hasDateTime}
+              onClick={() => setStep('form')}
+              className={`px-4 py-2 rounded-lg font-semibold text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                hasDateTime
+                  ? 'bg-amber-600 hover:bg-amber-700'
+                  : 'bg-gray-300 text-gray-500'
+              }`}
+            >
+              К вводу данных
+            </button>
+          </div>
+        </>
+      )}
+
+      {step === 'form' && (
+        <>
+          <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
+            <span className="font-medium">{selectedService?.name}</span>
+            <span>·</span>
+            <span>{selectedMaster?.name ?? 'Любой мастер'}</span>
+            <span>·</span>
+            <span>
+              {selectedDate
+                ? format(parseISO(selectedDate), 'dd MMMM yyyy', { locale: ru })
+                : ''}
+            </span>
+            <span>·</span>
+            <span className="font-medium">{selectedTime}</span>
+          </div>
+          <BookingForm
+            onSubmit={handleFormSubmit}
+            canSubmit={Boolean(selectedService && selectedDate && selectedTime)}
+            submitting={false}
+          />
+          <div className="flex justify-end pt-3">
+            <button
+              type="button"
+              onClick={() => setStep('datetime')}
+              className="text-sm text-gray-600 hover:text-gray-900 underline"
+            >
+              Изменить дату/время
+            </button>
+          </div>
+        </>
+      )}
+
+      {step === 'confirmation' && selectedService && selectedDate && selectedTime && (
+        <ConfirmationScreen
+          service={selectedService}
+          master={selectedMaster}
+          date={selectedDate}
+          time={selectedTime}
+          onBack={() => setStep('form')}
+        />
+      )}
+    </div>
+  );
+}
