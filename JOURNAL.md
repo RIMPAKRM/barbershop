@@ -86,4 +86,5 @@
 - Перенесены `spec.md`, `tasks.md`, `JOURNAL.md`, `AGENTS.md` в новый проект.
 - Инициализирован Git Spec Kit: `.specify/` (integrations, memory, scripts, templates, workflows, init-options.json, integration.json).
 - Установлены навыки Open Code в `.github/skills/`: speckit-constitution, speckit-specify, speckit-plan, speckit-tasks, speckit-implement, speckit-converge, speckit-clarify, speckit-analyze, speckit-checklist, speckit-taskstoissues.
+- Навыки Open Code также скопированы в `.opencode/skills/` (та жеména 10 навыков).
 - Инициализирован новый git-репозиторий, сделан начальный коммит.
