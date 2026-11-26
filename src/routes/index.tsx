@@ -2,6 +2,8 @@ import { createBrowserRouter } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
 import { BookingPage } from '@/pages/BookingPage';
 import { MyBookingsPage } from '@/pages/MyBookingsPage';
+import { ProfilePage } from '@/pages/ProfilePage';
+import { InfoPage } from '@/pages/InfoPage';
 
 const router = createBrowserRouter([
   {
@@ -10,6 +12,8 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <BookingPage /> },
       { path: 'my-bookings', element: <MyBookingsPage /> },
+      { path: 'profile', element: <ProfilePage /> },
+      { path: 'info', element: <InfoPage /> },
     ],
   },
 ]);

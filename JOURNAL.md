@@ -88,3 +88,11 @@
 - Установлены навыки Open Code в `.github/skills/`: speckit-constitution, speckit-specify, speckit-plan, speckit-tasks, speckit-implement, speckit-converge, speckit-clarify, speckit-analyze, speckit-checklist, speckit-taskstoissues.
 - Навыки Open Code также скопированы в `.opencode/skills/` (та жеména 10 навыков).
 - Инициализирован новый git-репозиторий, сделан начальный коммит.
+
+## 2026-11-26
+
+### Навигация
+- Добавлена выезжающая боковая панель с кнопкой в виде трёх полосок в левой части шапки.
+- В панель добавлены ссылки «Главная страница», «Профиль» и «Информация».
+- Добавлены маршруты и страницы `/profile` и `/info`.
+- Обновлена таблица маршрутов в `README.md`.
