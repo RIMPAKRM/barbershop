@@ -31,7 +31,7 @@ barbershop/
 │   ├── data/              # masters.json, services.json, index.ts
 │   ├── hooks/             # useLocalStorage, useTimeSlots, useBookings
 │   ├── lib/               # validation.ts, uuid.ts
-│   ├── pages/             # BookingPage, MyBookingsPage
+│   ├── pages/             # BookingPage, MyBookingsPage, ProfilePage, InfoPage
 │   ├── routes/            # маршрутизация
 │   ├── types/             # Service, Master, Booking
 │   ├── App.tsx
@@ -57,6 +57,8 @@ barbershop/
 |------|----------|
 | `/` | Страница записи (выбор услуги → мастера → даты/времени → данных → подтверждение) |
 | `/my-bookings` | Мои записи (список и отмена) |
+| `/profile` | Профиль клиента с локальной сводкой записей |
+| `/info` | Информация о режиме работы, услугах и правилах записи |
 
 ## Как запустить
 
