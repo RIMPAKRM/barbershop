@@ -74,7 +74,7 @@ export function ProfilePage(): JSX.Element {
           Мои записи
         </Link>
         <Link
-          to="/"
+          to="/booking"
           className="flex-1 rounded-lg border border-gray-300 px-4 py-3 text-center font-semibold text-gray-700 transition-colors hover:bg-gray-50"
         >
           Новая запись

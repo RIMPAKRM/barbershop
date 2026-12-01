@@ -33,7 +33,7 @@ export function MyBookingsPage(): JSX.Element {
       {upcomingBookings.length === 0 ? (
         <div className="bg-white p-8 rounded-xl border border-gray-200 text-center">
           <h2 className="text-lg font-semibold text-gray-900 mb-2">Записей нет</h2>
-          <p className="text-gray-500">Вы ещё не записались. Перейдите на главную, чтобы оформить запись.</p>
+          <p className="text-gray-500">Вы ещё не записались. Перейдите на страницу записи, чтобы оформить запись.</p>
         </div>
       ) : (
         <div className="space-y-3">

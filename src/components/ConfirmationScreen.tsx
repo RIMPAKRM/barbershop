@@ -66,7 +66,7 @@ export function ConfirmationScreen({
 
       <div className="flex flex-col sm:flex-row gap-3">
         <Link
-          to="/"
+          to="/booking"
           className="flex-1 px-4 py-3 rounded-lg border border-gray-300 text-gray-700 font-semibold text-center hover:bg-gray-50 transition-colors"
           onClick={onBack}
         >

@@ -1,4 +1,5 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { parseISO, format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { useBooking } from '@/context/BookingContext';
@@ -9,7 +10,7 @@ import { DatePicker } from '@/components/DatePicker';
 import { TimeSlotGrid } from '@/components/TimeSlotGrid';
 import { BookingForm } from '@/components/BookingForm';
 import { ConfirmationScreen } from '@/components/ConfirmationScreen';
-import { masters } from '@/data';
+import { masters, services } from '@/data';
 
 export function BookingPage(): JSX.Element {
   const {
@@ -25,7 +26,29 @@ export function BookingPage(): JSX.Element {
     setClientInfo,
     bookings,
   } = useBooking();
+  const [searchParams] = useSearchParams();
+  const appliedServiceRef = useRef<number | null>(null);
   const duration = selectedService?.duration ?? 0;
+
+  useEffect(() => {
+    const serviceParam = searchParams.get('service');
+    const serviceId = serviceParam ? Number(serviceParam) : null;
+
+    if (!serviceId) {
+      appliedServiceRef.current = null;
+      return;
+    }
+    if (appliedServiceRef.current === serviceId) return;
+
+    const service = services.find((item) => item.id === serviceId);
+    if (!service) return;
+
+    if (selectedService?.id !== service.id) {
+      setSelectedService(service);
+      setSelectedMaster(null);
+    }
+    appliedServiceRef.current = serviceId;
+  }, [searchParams, selectedService, setSelectedService, setSelectedMaster]);
 
   const { slots } = useTimeSlots({
     masterId: selectedMaster?.id ?? null,
@@ -73,7 +96,7 @@ export function BookingPage(): JSX.Element {
     [setClientInfo, setStep],
   );
 
-  const canSelectNext = !!selectedService && !!selectedMaster;
+  const canSelectNext = !!selectedService;
   const hasDateTime = !!selectedDate && !!selectedTime;
 
   const confirmedId = new URLSearchParams(

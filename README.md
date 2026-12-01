@@ -4,6 +4,7 @@
 
 ## Возможности
 
+- **Главная страница-витрина** — hero-блок, карусель работ мастеров на внешних фото, смысловая карточка о барбершопе и прайс-лист
 - **Выбор услуги и мастера** — 4 услуги из `services.json`, 3 мастера из `masters.json`, опция «Любой мастер»
 - **Выбор даты и времени** — сегодня + 7 дней, слоты с шагом 15 мин, работа 10:00–21:00, обед 14:00–15:00, выходной мастера (понедельник), блокировка занятых слотов
 - **Оформление записи** — форма с валидацией телефона (`+7XXXXXXXXXX` через Zod), экран подтверждения, сохранение в localStorage с UUID
@@ -28,10 +29,10 @@ barbershop/
 ├── src/
 │   ├── components/        # UI-компоненты
 │   ├── context/           # BookingContext
-│   ├── data/              # masters.json, services.json, index.ts
+│   ├── data/              # masters.json, services.json, gallery.ts, index.ts
 │   ├── hooks/             # useLocalStorage, useTimeSlots, useBookings
 │   ├── lib/               # validation.ts, uuid.ts
-│   ├── pages/             # BookingPage, MyBookingsPage, ProfilePage, InfoPage
+│   ├── pages/             # HomePage, BookingPage, MyBookingsPage, ProfilePage, InfoPage
 │   ├── routes/            # маршрутизация
 │   ├── types/             # Service, Master, Booking
 │   ├── App.tsx
@@ -55,7 +56,8 @@ barbershop/
 
 | Путь | Описание |
 |------|----------|
-| `/` | Страница записи (выбор услуги → мастера → даты/времени → данных → подтверждение) |
+| `/` | Главная страница-витрина (hero, работы мастеров, смысл барбершопа, прайс-лист) |
+| `/booking` | Страница записи (выбор услуги → мастера → даты/времени → данных → подтверждение) |
 | `/my-bookings` | Мои записи (список и отмена) |
 | `/profile` | Профиль клиента с локальной сводкой записей |
 | `/info` | Информация о режиме работы, услугах и правилах записи |
