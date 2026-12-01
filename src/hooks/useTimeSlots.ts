@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { addDays, format, isSameDay, startOfDay } from 'date-fns';
-import { Master } from '@/types';
+import { Master, MasterDayOff } from '@/types';
 
 const WORK_START_MINUTES = 10 * 60; // 10:00
 const WORK_END_MINUTES = 21 * 60; // 21:00
@@ -30,7 +30,8 @@ export interface UseTimeSlotsOptions {
   date: string; // YYYY-MM-DD
   duration: number; // минуты услуги
   masters: Master[];
-  bookings: Array<{ masterId: number | null; date: string; time: string; duration: number }>;
+  bookings: Array<{ masterId: number | null; assignedMasterId?: number | null; date: string; time: string; duration: number }>;
+  dayOffs?: Array<Pick<MasterDayOff, 'masterId' | 'date'>>;
 }
 
 export function useTimeSlots({
@@ -39,6 +40,7 @@ export function useTimeSlots({
   duration,
   masters,
   bookings,
+  dayOffs = [],
 }: UseTimeSlotsOptions): {
   slots: TimeSlot[];
   dateDisabled: boolean;
@@ -47,9 +49,13 @@ export function useTimeSlots({
   const slots = useMemo<TimeSlot[]>(() => {
     const result: TimeSlot[] = [];
 
-    // Проверка выходного дня конкретного мастера
+    const customDayOffMasterIds = new Set(
+      dayOffs.filter((dayOff) => dayOff.date === date).map((dayOff) => dayOff.masterId),
+    );
+
+    // Проверка постоянного и разового выходного конкретного мастера
     const isMasterDayOff = (m: Master): boolean =>
-      m.dayOff !== null && new Date(date).getDay() === 1; // понедельник
+      customDayOffMasterIds.has(m.id) || (m.dayOff !== null && new Date(date).getDay() === 1);
 
     // Бронирования на выбранную дату
     const dayBookings = bookings.filter((b) => b.date === date);
@@ -86,7 +92,8 @@ export function useTimeSlots({
         }
 
         const busy = dayBookings.some((b) => {
-          if (b.masterId !== masterId) return false;
+          const bookingMasterId = b.assignedMasterId ?? b.masterId;
+          if (bookingMasterId !== masterId) return false;
           const bStart = timeToMinutes(b.time);
           const bEnd = bStart + b.duration;
           return start < bEnd && bStart < end; // пересечение
@@ -98,7 +105,8 @@ export function useTimeSlots({
         const availableMaster = masters.find((m) => {
           if (isMasterDayOff(m)) return false;
           const busy = dayBookings.some((b) => {
-            if (b.masterId !== m.id) return false;
+            const bookingMasterId = b.assignedMasterId ?? b.masterId;
+            if (bookingMasterId !== m.id) return false;
             const bStart = timeToMinutes(b.time);
             const bEnd = bStart + b.duration;
             return start < bEnd && bStart < end;
@@ -115,7 +123,7 @@ export function useTimeSlots({
     }
 
     return result;
-  }, [masterId, date, duration, masters, bookings]);
+  }, [masterId, date, duration, masters, bookings, dayOffs]);
 
   const dateDisabled = useMemo(() => {
     // Не блокируем даты как таковые (сегодня + 7 дней доступны по умолчанию)
@@ -123,16 +131,18 @@ export function useTimeSlots({
   }, [date]);
 
   const availableMasters = useMemo<Master[]>(() => {
-    if (masterId !== null) {
-      const m = masters.find((master) => master.id === masterId);
-      return m && !isMasterDayOff(m) ? [m] : [];
-    }
-    return masters.filter((m) => !isMasterDayOff(m));
-  }, [masterId, masters, date]);
+    const customDayOffMasterIds = new Set(
+      dayOffs.filter((dayOff) => dayOff.date === date).map((dayOff) => dayOff.masterId),
+    );
+    const isMasterAvailableOnDate = (master: Master): boolean =>
+      !customDayOffMasterIds.has(master.id) && !(master.dayOff !== null && new Date(date).getDay() === 1);
 
-  function isMasterDayOff(m: Master): boolean {
-    return m.dayOff !== null && new Date(date).getDay() === 1;
-  }
+    if (masterId !== null) {
+      const master = masters.find((item) => item.id === masterId);
+      return master && isMasterAvailableOnDate(master) ? [master] : [];
+    }
+    return masters.filter(isMasterAvailableOnDate);
+  }, [masterId, masters, date, dayOffs]);
 
   return { slots, dateDisabled, availableMasters };
 }

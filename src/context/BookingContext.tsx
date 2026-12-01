@@ -6,6 +6,7 @@ export interface BookingContextType {
   step: 'select' | 'datetime' | 'form' | 'confirmation';
   selectedService: Service | null;
   selectedMaster: Master | null;
+  assignedMasterId: number | null;
   selectedDate: string | null;
   selectedTime: string | null;
   clientName: string;
@@ -15,7 +16,7 @@ export interface BookingContextType {
   setStep: (step: BookingContextType['step']) => void;
   setSelectedService: (service: Service | null) => void;
   setSelectedMaster: (master: Master | null) => void;
-  setSelectedDateTime: (date: string, time: string) => void;
+  setSelectedDateTime: (date: string, time: string, assignedMasterId?: number | null) => void;
   setClientInfo: (values: BookingFormValues) => void;
   createBooking: () => Booking | null;
   cancelBooking: (id: string) => void;
@@ -28,7 +29,8 @@ const BookingContext = createContext<BookingContextType | undefined>(undefined);
 export function BookingProvider({ children }: { children: React.ReactNode }): JSX.Element {
   const [step, setStep] = useState<'select' | 'datetime' | 'form' | 'confirmation'>('select');
   const [selectedService, setSelectedService] = useState<Service | null>(null);
-  const [selectedMaster, setSelectedMaster] = useState<Master | null>(null);
+  const [selectedMaster, setSelectedMasterState] = useState<Master | null>(null);
+  const [assignedMasterId, setAssignedMasterId] = useState<number | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [clientName, setClientName] = useState('');
@@ -55,9 +57,17 @@ export function BookingProvider({ children }: { children: React.ReactNode }): JS
     }
   }, []);
 
-  const setSelectedDateTime = useCallback((date: string, time: string) => {
+  const setSelectedMaster = useCallback((master: Master | null) => {
+    setSelectedMasterState(master);
+    setAssignedMasterId(master?.id ?? null);
+    setSelectedDate(null);
+    setSelectedTime(null);
+  }, []);
+
+  const setSelectedDateTime = useCallback((date: string, time: string, nextAssignedMasterId: number | null = null) => {
     setSelectedDate(date);
     setSelectedTime(time);
+    setAssignedMasterId(nextAssignedMasterId);
   }, []);
 
   const setClientInfo = useCallback((values: BookingFormValues) => {
@@ -75,6 +85,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }): JS
       id: generateUuid(),
       serviceId: selectedService.id,
       masterId: selectedMaster?.id ?? null,
+      assignedMasterId: selectedMaster?.id ?? assignedMasterId,
       clientName,
       clientPhone,
       comment: clientComment,
@@ -87,7 +98,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }): JS
 
     saveBookings([...bookings, booking]);
     return booking;
-  }, [selectedService, selectedMaster, selectedDate, selectedTime, clientName, clientPhone, clientComment, bookings, saveBookings]);
+  }, [selectedService, selectedMaster, assignedMasterId, selectedDate, selectedTime, clientName, clientPhone, clientComment, bookings, saveBookings]);
 
   const cancelBooking = useCallback((id: string) => {
     saveBookings(bookings.filter((b) => b.id !== id));
@@ -97,6 +108,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }): JS
     setStep('select');
     setSelectedService(null);
     setSelectedMaster(null);
+    setAssignedMasterId(null);
     setSelectedDate(null);
     setSelectedTime(null);
     setClientName('');
@@ -113,6 +125,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }): JS
     step,
     selectedService,
     selectedMaster,
+    assignedMasterId,
     selectedDate,
     selectedTime,
     clientName,

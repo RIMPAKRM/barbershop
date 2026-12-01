@@ -120,3 +120,37 @@
 - `npm run build` — чисто, без предупреждений. `npm run lint` — падает: отсутствует `eslint.config.js` (ESLint 9 требует flat config).
 - Консоль браузера (headless Edge, dev-сервер): предупреждение React Router Future Flag `v7_startTransition`; React-специфичных deprecation-предупреждений нет.
 - Найдены и задокументированы в отчёте: отсутствие eslint.config.js, future flag роутера, самописный UUID вместо `crypto.randomUUID()`, гонка в `useLocalStorage`, дубль `isMasterDayOff` и парсинг дат через `new Date('YYYY-MM-DD')` (UTC) вместо `parseISO`, мёртвый баннер `?confirmed`, дублирование хранилища записей между Context и `useBookings`, использование глобального `JSX.Element` (сломается на React 19 types).
+
+## 2026-12-01
+
+### Импорт Git Spec Kit для Devin
+- Установлена интеграция Spec Kit `devin` для текущего проекта.
+- Созданы Devin skills в `.devin/skills/speckit-*/SKILL.md`; они доступны как `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-implement` и другие команды Spec Kit.
+- Devin установлен интеграцией по умолчанию в `.specify/integration.json` и `.specify/init-options.json`.
+- Регистрация прежней `copilot`-интеграции удалена; изменённые файлы `.github/skills/*` сохранены, чтобы не потерять уже существующие навыки.
+
+### Spec Kit: кабинет мастера
+- Создана спецификация фичи `specs/001-master-cabinet/spec.md` для кабинета мастера.
+- Описаны недельное расписание, отметки посещения «клиент пришёл / не пришёл» и управление выходными.
+- Создан quality checklist `specs/001-master-cabinet/checklists/requirements.md`; все пункты валидации отмечены пройденными.
+- В `.specify/feature.json` сохранён путь активной фичи `specs/001-master-cabinet`.
+
+### Spec Kit: план кабинета мастера
+- Создан `specs/001-master-cabinet/plan.md` с техническим контекстом, структурой проекта и решением по реализации.
+- Создан `specs/001-master-cabinet/research.md`: выбраны маршруты `/master` и `/master/:masterId`, модель недели с понедельника, хранение посещаемости в записи и отдельное хранилище разовых выходных.
+- Создан `specs/001-master-cabinet/data-model.md` с расширением Booking (`assignedMasterId`, `attendanceStatus`, `attendanceUpdatedAt`) и моделью `MasterDayOff`.
+- Созданы UI/storage contracts и `quickstart.md` со сценариями ручной проверки.
+
+### Spec Kit: задачи кабинета мастера
+- Создан `specs/001-master-cabinet/tasks.md` с 31 задачей по фазам Setup, Foundational, US1, US2, US3 и Polish.
+- Задачи организованы по пользовательским историям: недельное расписание, отметки посещения и управление выходными.
+- Определены зависимости, параллельные возможности и MVP scope: сначала User Story 1 (просмотр расписания).
+
+### Реализация кабинета мастера
+- Реализованы все 31 задачи из `specs/001-master-cabinet/tasks.md`.
+- Добавлены маршруты `/master`, `/master/:masterId`, `/master/unassigned` и ссылка «Кабинет мастера» в боковом меню.
+- Создано недельное расписание мастера с навигацией по неделям, обедом, постоянными и разовыми выходными.
+- Добавлены отметки посещения `не отмечено`, `пришёл`, `не пришёл` с сохранением `attendanceStatus` и `attendanceUpdatedAt` в `barbershop_bookings`.
+- Добавлено поле `assignedMasterId` для фактического мастера при записи через «Любой мастер»; старые неназначенные записи показываются отдельно.
+- Реализовано хранилище `barbershop_master_day_offs`, блокировка выходных на датах с активными записями и блокировка новых слотов на разовые выходные.
+- Проверены `npx tsc --noEmit`, `npm run build`, маршруты `/master`, `/master/1`, `/master/unassigned`, invalid master state, установка/снятие разового выходного и smoke-сценарий отметки посещения.

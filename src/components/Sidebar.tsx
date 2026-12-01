@@ -8,6 +8,7 @@ interface SidebarProps {
 const sidebarItems = [
   { to: '/', label: 'Главная страница' },
   { to: '/booking', label: 'Записаться' },
+  { to: '/master', label: 'Кабинет мастера' },
   { to: '/profile', label: 'Профиль' },
   { to: '/info', label: 'Информация' },
 ];

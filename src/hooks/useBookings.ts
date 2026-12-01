@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useLocalStorage } from './useLocalStorage';
-import { Booking } from '@/types';
+import { AttendanceStatus, Booking } from '@/types';
 
 const BOOKINGS_STORAGE_KEY = 'barbershop_bookings';
 
@@ -8,6 +8,8 @@ export interface UseBookingsReturn {
   bookings: Booking[];
   allBookings: Booking[];
   addBooking: (booking: Booking) => void;
+  updateBooking: (id: string, updater: (booking: Booking) => Booking) => void;
+  setAttendanceStatus: (id: string, status: AttendanceStatus) => void;
   removeBooking: (id: string) => void;
   getBookingById: (id: string) => Booking | undefined;
 }
@@ -30,6 +32,24 @@ export function useBookings(clientPhone: string | null): UseBookingsReturn {
     [setAllBookings],
   );
 
+  const updateBooking = useCallback(
+    (id: string, updater: (booking: Booking) => Booking) => {
+      setAllBookings((prev) => prev.map((booking) => (booking.id === id ? updater(booking) : booking)));
+    },
+    [setAllBookings],
+  );
+
+  const setAttendanceStatus = useCallback(
+    (id: string, status: AttendanceStatus) => {
+      updateBooking(id, (booking) => ({
+        ...booking,
+        attendanceStatus: status,
+        attendanceUpdatedAt: new Date().toISOString(),
+      }));
+    },
+    [updateBooking],
+  );
+
   const removeBooking = useCallback(
     (id: string) => {
       setAllBookings((prev) => prev.filter((b) => b.id !== id));
@@ -42,5 +62,5 @@ export function useBookings(clientPhone: string | null): UseBookingsReturn {
     [allBookings],
   );
 
-  return { bookings, allBookings, addBooking, removeBooking, getBookingById };
+  return { bookings, allBookings, addBooking, updateBooking, setAttendanceStatus, removeBooking, getBookingById };
 }

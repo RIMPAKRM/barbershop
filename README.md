@@ -9,6 +9,7 @@
 - **Выбор даты и времени** — сегодня + 7 дней, слоты с шагом 15 мин, работа 10:00–21:00, обед 14:00–15:00, выходной мастера (понедельник), блокировка занятых слотов
 - **Оформление записи** — форма с валидацией телефона (`+7XXXXXXXXXX` через Zod), экран подтверждения, сохранение в localStorage с UUID
 - **Мои записи** — список будущих записей, отмена с правилом «не менее 2 часов до начала»
+- **Кабинет мастера** — расписание на неделю, отметки «пришёл / не пришёл», разовые выходные и отдельный список неназначенных записей
 
 ## Стек технологий
 
@@ -30,11 +31,11 @@ barbershop/
 │   ├── components/        # UI-компоненты
 │   ├── context/           # BookingContext
 │   ├── data/              # masters.json, services.json, gallery.ts, index.ts
-│   ├── hooks/             # useLocalStorage, useTimeSlots, useBookings
-│   ├── lib/               # validation.ts, uuid.ts
-│   ├── pages/             # HomePage, BookingPage, MyBookingsPage, ProfilePage, InfoPage
+│   ├── hooks/             # useLocalStorage, useTimeSlots, useBookings, useMasterSchedule, useMasterDayOffs
+│   ├── lib/               # validation.ts, uuid.ts, masterSchedule.ts
+│   ├── pages/             # HomePage, BookingPage, MyBookingsPage, ProfilePage, InfoPage, MasterCabinetPage
 │   ├── routes/            # маршрутизация
-│   ├── types/             # Service, Master, Booking
+│   ├── types/             # Service, Master, Booking, MasterDayOff, ScheduleDay
 │   ├── App.tsx
 │   ├── main.tsx
 │   └── index.css
@@ -61,6 +62,9 @@ barbershop/
 | `/my-bookings` | Мои записи (список и отмена) |
 | `/profile` | Профиль клиента с локальной сводкой записей |
 | `/info` | Информация о режиме работы, услугах и правилах записи |
+| `/master` | Выбор мастера для кабинета |
+| `/master/:masterId` | Недельное расписание мастера, посещаемость и выходные |
+| `/master/unassigned` | Записи без фактически назначенного мастера |
 
 ## Как запустить
 

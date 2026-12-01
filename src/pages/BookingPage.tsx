@@ -4,6 +4,7 @@ import { parseISO, format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { useBooking } from '@/context/BookingContext';
 import { useTimeSlots } from '@/hooks/useTimeSlots';
+import { useMasterDayOffs } from '@/hooks/useMasterDayOffs';
 import { Service, Master } from '@/types';
 import { SelectionStep } from '@/components/SelectionStep';
 import { DatePicker } from '@/components/DatePicker';
@@ -17,6 +18,7 @@ export function BookingPage(): JSX.Element {
     step,
     selectedService,
     selectedMaster,
+    assignedMasterId,
     selectedDate,
     selectedTime,
     setStep,
@@ -26,9 +28,11 @@ export function BookingPage(): JSX.Element {
     setClientInfo,
     bookings,
   } = useBooking();
+  const { dayOffs } = useMasterDayOffs(bookings);
   const [searchParams] = useSearchParams();
   const appliedServiceRef = useRef<number | null>(null);
   const duration = selectedService?.duration ?? 0;
+  const assignedMaster = selectedMaster ?? masters.find((master) => master.id === assignedMasterId) ?? null;
 
   useEffect(() => {
     const serviceParam = searchParams.get('service');
@@ -57,10 +61,12 @@ export function BookingPage(): JSX.Element {
     masters,
     bookings: bookings.map((b) => ({
       masterId: b.masterId,
+      assignedMasterId: b.assignedMasterId,
       date: b.date,
       time: b.time,
       duration: b.duration,
     })),
+    dayOffs,
   });
 
   const handleServiceSelect = useCallback((service: Service) => {
@@ -73,19 +79,15 @@ export function BookingPage(): JSX.Element {
   }, [setSelectedMaster]);
 
   const handleDateSelect = useCallback((date: string) => {
-    setSelectedDateTime(date, '');
+    setSelectedDateTime(date, '', null);
   }, [setSelectedDateTime]);
 
   const handleSlotSelect = useCallback(
-    (time: string, assignedMasterId: number | null) => {
-      setSelectedDateTime(selectedDate ?? '', time);
-      if (assignedMasterId) {
-        const master = masters.find((m) => m.id === assignedMasterId);
-        if (master) setSelectedMaster(master);
-      }
+    (time: string, slotAssignedMasterId: number | null) => {
+      setSelectedDateTime(selectedDate ?? '', time, slotAssignedMasterId);
       setStep('form');
     },
-    [selectedDate, setSelectedDateTime, setSelectedMaster, setStep, masters],
+    [selectedDate, setSelectedDateTime, setStep],
   );
 
   const handleFormSubmit = useCallback(
@@ -159,7 +161,7 @@ export function BookingPage(): JSX.Element {
           <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
             <span className="font-medium">{selectedService?.name}</span>
             <span>·</span>
-            <span>{selectedMaster?.name ?? 'Любой мастер'}</span>
+            <span>{assignedMaster?.name ?? 'Любой мастер'}</span>
             <span>·</span>
             <span>
               {selectedDate
@@ -189,7 +191,7 @@ export function BookingPage(): JSX.Element {
       {step === 'confirmation' && selectedService && selectedDate && selectedTime && (
         <ConfirmationScreen
           service={selectedService}
-          master={selectedMaster}
+          master={assignedMaster}
           date={selectedDate}
           time={selectedTime}
           onBack={() => setStep('form')}

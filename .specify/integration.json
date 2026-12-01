@@ -2,14 +2,14 @@
   "version": "1.2.4.dev0",
   "integration_state_schema": 1,
   "installed_integrations": [
-    "copilot"
+    "devin"
   ],
   "integration_settings": {
-    "copilot": {
+    "devin": {
       "script": "ps",
       "invoke_separator": "-"
     }
   },
-  "integration": "copilot",
-  "default_integration": "copilot"
+  "integration": "devin",
+  "default_integration": "devin"
 }
