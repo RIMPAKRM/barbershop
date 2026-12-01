@@ -110,3 +110,13 @@
 
 ### Правила дизайна
 - В `AGENTS.md` добавлен отдельный раздел с правилами дизайна: тёмный фон, белый текст, красные и жёлтые акценты, hover-анимации, короткие переходы, ограничение текстовой плотности, ведение пользователя к записи и использование фотографий работ мастеров в фоне страниц. Также актуализирован пример маршрутов: `/` — главная, `/booking` — запись.
+
+## 2026-11-29
+
+### Аудит версий и устаревших паттернов (практика «документация и версии»)
+- Выполнен `npm install` — установлены зависимости, создан `package-lock.json`.
+- Проверены `package.json`: React 18.3.1, react-router-dom 6.30.6, Vite 5.4.21, Tailwind 3.4.19, zod 3.25.76, date-fns 3.6.0, TypeScript 5.5.4, ESLint 9.39.5. Тестовой инфраструктуры нет.
+- Поиск устаревших паттернов (`class`, `componentDidMount`, `createStore`, `Switch`, `react-scripts`, `fetch`, `useEffect`) — совпадений нет, код на функциональных компонентах и Context API.
+- `npm run build` — чисто, без предупреждений. `npm run lint` — падает: отсутствует `eslint.config.js` (ESLint 9 требует flat config).
+- Консоль браузера (headless Edge, dev-сервер): предупреждение React Router Future Flag `v7_startTransition`; React-специфичных deprecation-предупреждений нет.
+- Найдены и задокументированы в отчёте: отсутствие eslint.config.js, future flag роутера, самописный UUID вместо `crypto.randomUUID()`, гонка в `useLocalStorage`, дубль `isMasterDayOff` и парсинг дат через `new Date('YYYY-MM-DD')` (UTC) вместо `parseISO`, мёртвый баннер `?confirmed`, дублирование хранилища записей между Context и `useBookings`, использование глобального `JSX.Element` (сломается на React 19 types).
